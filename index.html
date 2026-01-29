@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Be My Valentine 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(#ff9a9e, #fad0c4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Great Vibes', cursive;
+  overflow: hidden;
+}
+
+.container {
+  text-align: center;
+  padding: 20px;
+  width: 100%;
+}
+
+/* HEART ICON */
+.heart {
+  position: relative;
+  width: 180px;
+  height: 160px;
+  margin: 0 auto 20px;
+  cursor: pointer;
+  animation: pulse 1.5s infinite;
+}
+
+.heart::before,
+.heart::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 140px;
+  background: red;
+  border-radius: 90px 90px 0 0;
+  top: 0;
+}
+
+.heart::before {
+  left: 90px;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
+}
+
+.heart::after {
+  left: 0;
+  transform: rotate(45deg);
+  transform-origin: 100% 100%;
+}
+
+.heart.crack::before {
+  animation: crackLeft 1s forwards;
+}
+
+.heart.crack::after {
+  animation: crackRight 1s forwards;
+}
+
+@keyframes crackLeft {
+  to { transform: rotate(-45deg) translateX(-80px); opacity: 0; }
+}
+
+@keyframes crackRight {
+  to { transform: rotate(45deg) translateX(80px); opacity: 0; }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* TEXT */
+.label {
+  font-size: 30px;
+  color: white;
+  margin-bottom: 30px;
+}
+
+.message {
+  display: none;
+  font-size: 48px;
+  color: white;
+}
+
+/* BUTTONS */
+.buttons {
+  display: none;
+  margin-top: 30px;
+}
+
+button {
+  font-family: 'Great Vibes', cursive;
+  font-size: 32px;
+  padding: 14px 32px;
+  margin: 12px;
+  border-radius: 40px;
+  border: none;
+  cursor: pointer;
+}
+
+.yes { background: #ff3366; color: white; }
+.no  { background: white; color: #ff3366; }
+
+.yes.animate { animation: yesBounce 0.6s ease; }
+.no.animate  { animation: noShake 0.4s; }
+
+@keyframes yesBounce {
+  50% { transform: scale(1.4); }
+}
+
+@keyframes noShake {
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-10px); }
+}
+
+/* FINAL MESSAGE POP */
+.final-message {
+  display: none;
+  font-size: 36px;
+  color: white;
+  margin-top: 30px;
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.final-message.show {
+  display: block;
+  animation: popIn 0.9s ease forwards;
+}
+
+@keyframes popIn {
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* BALLOONS */
+.balloon {
+  position: absolute;
+  bottom: -60px;
+  width: 40px;
+  height: 55px;
+  border-radius: 50%;
+  animation: float 6s linear forwards;
+}
+
+@keyframes float {
+  to { transform: translateY(-120vh); }
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="./Stephanie Poetri - I Love You 3000 (Official Music Video).mp3" preload="auto"></audio>
+<canvas id="confetti"></canvas>
+
+<div class="container">
+  <div class="heart" id="heart"></div>
+  <div class="label" id="label">Click to open</div>
+
+  <div class="message" id="message">
+    Will you be my Valentine? 💖
+  </div>
+
+  <div class="buttons" id="buttons">
+    <button class="yes" id="yesBtn">Yes 💕</button>
+    <button class="no" id="noBtn">No</button>
+  </div>
+
+  <div class="final-message" id="finalMessage">
+    Date is set 💖<br>
+    I'll call you on <b>Feb. 14, 7:00 PM</b>.<br>
+    Let's have a wonderful night together ✨
+  </div>
+</div>
+
+<script>
+const heart = document.getElementById("heart");
+const music = document.getElementById("music");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const finalMessage = document.getElementById("finalMessage");
+
+let noClicks = 0;
+
+/* OPEN HEART */
+heart.onclick = () => {
+  if (heart.classList.contains("crack")) return;
+  heart.classList.add("crack");
+  label.style.display = "none";
+  music.play().catch(() => {});
+  setTimeout(() => {
+    message.style.display = "block";
+    buttons.style.display = "block";
+    startConfetti();
+    releaseBalloons();
+  }, 900);
+};
+
+/* YES */
+yesBtn.onclick = sayYes;
+
+function sayYes() {
+  yesBtn.classList.add("animate");
+  setTimeout(() => {
+    buttons.style.display = "none";
+    message.style.display = "none";
+    finalMessage.classList.add("show");
+  }, 500);
+}
+
+/* NO → YES ANYWAY 😏 */
+noBtn.onclick = () => {
+  noClicks++;
+  noBtn.classList.add("animate");
+  setTimeout(() => noBtn.classList.remove("animate"), 400);
+
+  if (noClicks === 3) noBtn.textContent = "Are you sure? 😏";
+  if (noClicks === 4) noBtn.textContent = "Last chance 👀";
+  if (noClicks >= 5) {
+    noBtn.textContent = "Yes 💕";
+    noBtn.className = "yes";
+    setTimeout(sayYes, 600);
+  }
+};
+
+/* BALLOONS */
+function releaseBalloons() {
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.style.left = Math.random() * 100 + "vw";
+    b.style.background = `hsl(${Math.random()*360},80%,60%)`;
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 6000);
+  }
+}
+
+/* ❤️ HEART CONFETTI ❤️ */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const hearts = Array.from({ length: 200 }, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  size: Math.random() * 8 + 6,
+  speed: Math.random() * 2 + 1,
+  angle: Math.random() * Math.PI,
+  color: `hsl(${Math.random()*360},100%,60%)`
+}));
+
+function drawHeart(x, y, size, angle, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(size / 20, size / 20);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-10, -10, -20, 5, 0, 20);
+  ctx.bezierCurveTo(20, 5, 10, -10, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function startConfetti() {
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hearts.forEach(h => {
+      drawHeart(h.x, h.y, h.size, h.angle, h.color);
+      h.y += h.speed;
+      h.angle += 0.01;
+      if (h.y > canvas.height) h.y = -20;
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+</script>
+
+</body>
+</html>
